@@ -1,0 +1,679 @@
+
+/* =====================================
+   1. ОСНОВА
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: clamp(16px, 2vw, 26px);
+    background: #f4f1ea;
+    color: #222;
+    margin: 0;
+    padding: 80px 20px 30px;
+    min-height: 100vh;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+button,
+input {
+    font-family: Arial, sans-serif;
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#main-screen {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+h1, h2 {
+    font-size: clamp(26px, 4vw, 38px);
+}
+
+h3 {
+    font-size: clamp(20px, 2.5vw, 27px);
+}
+
+
+/* =====================================
+   2. ШАПКА
+===================================== */
+
+.main-header {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+}
+
+.settings-btn {
+    font-size: clamp(15px, 2vw, 20px);
+    padding: 12px 16px;
+    border: 2px solid #999;
+    border-radius: 14px;
+    background: white;
+    color: #222;
+}
+
+
+/* =====================================
+   3. ПРИЛОЖЕНИЯ
+===================================== */
+
+.apps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.big-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(85px, 15vw, 140px);
+    padding: 12px;
+    border-radius: 24px;
+    color: white;
+    text-decoration: none;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.camera {
+    background: #3d8b4a;
+}
+
+.app-color-0 {
+    background: #2a9fd6;
+}
+
+.app-color-1 {
+    background: #d62a2a;
+}
+
+.app-color-2 {
+    background: #b0357a;
+}
+
+.app-color-3 {
+    background: #e08a1e;
+}
+
+
+/* =====================================
+   4. СТРЕЛКА И ДОБАВЛЕНИЕ
+===================================== */
+
+.section-arrow {
+    font-size: 42px;
+    color: #777;
+    margin: 18px 0;
+}
+
+.add-contact-main {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 3px dashed #3d8b4a;
+    border-radius: 20px;
+    background: white;
+    color: #3d8b4a;
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.add-contact-main:active {
+    background: #e8f4e9;
+}
+
+
+/* =====================================
+   5. КОНТАКТЫ
+===================================== */
+
+.contacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    background: white;
+    border: 2px solid #ccc;
+    border-radius: 20px;
+    padding: 14px;
+    font-size: clamp(16px, 2.3vw, 25px);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.contact img {
+    width: clamp(48px, 8vw, 80px);
+    height: clamp(48px, 8vw, 80px);
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+}
+
+
+/* =====================================
+   6. ГОЛОСОВОЙ ПОМОЩНИК
+===================================== */
+
+.mic-btn {
+    margin-top: 24px;
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    font-size: clamp(20px, 3vw, 30px);
+    border: none;
+    border-radius: 24px;
+    background: #222;
+    color: white;
+}
+
+.mic-btn:active {
+    background: #444;
+}
+
+.status {
+    min-height: 35px;
+    color: #555;
+    font-size: clamp(15px, 2vw, 20px);
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   7. ОБЩИЕ ЭКРАНЫ
+===================================== */
+
+.call-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.call-screen.scroll {
+    align-items: flex-start;
+    justify-content: center;
+    -webkit-overflow-scrolling: touch;
+}
+
+.call-box {
+    background: white;
+    border-radius: 24px;
+    padding: clamp(16px, 3vw, 28px);
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+    min-width: 0;
+}
+
+.settings-box {
+    text-align: left;
+    font-size: 20px;
+}
+
+.settings-box h2 {
+    text-align: center;
+}
+
+
+/* =====================================
+   8. ЭКРАН ЗВОНКА
+===================================== */
+
+.call-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.call-controls button {
+    min-height: 70px;
+    padding: 10px;
+    font-size: clamp(16px, 2vw, 24px);
+    border-radius: 16px;
+    border: 2px solid #999;
+    background: #eee;
+}
+
+.call-btn,
+.hang-btn {
+    display: block;
+    width: 100%;
+    min-height: 75px;
+    padding: 12px;
+    border: none;
+    border-radius: 20px;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+    margin-top: 12px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.call-btn {
+    background: #3d8b4a;
+}
+
+.hang-btn {
+    background: #d62a2a;
+}
+
+.hang-btn:active {
+    background: #a91c1c;
+}
+
+
+/* =====================================
+   9. ПОЛЯ ФОРМ
+===================================== */
+
+.settings-box h3 {
+    margin: 20px 0 12px;
+}
+
+.settings-box input[type="text"],
+.settings-box input[type="tel"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 2px solid #999;
+    border-radius: 12px;
+    background: white;
+    color: #222;
+    font-size: 18px;
+}
+
+.settings-box input:focus {
+    outline: 3px solid #a7d8f0;
+    border-color: #2a9fd6;
+}
+
+.settings-box input::placeholder {
+    color: #999;
+}
+
+
+/* =====================================
+   10. ДОБАВЛЕНИЕ ЭЛЕМЕНТОВ
+===================================== */
+
+.add-section {
+    margin: 20px 0;
+    padding: 14px;
+    background: #fafafa;
+    border: 1px solid #e2e2e2;
+    border-radius: 14px;
+}
+
+.add-section h3 {
+    color: #333;
+}
+
+.add-section p {
+    font-size: 20px;
+}
+
+.file-label {
+    display: block;
+    margin: 12px 0;
+    padding: 12px;
+    background: #f1f1f1;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.file-label input {
+    display: block;
+    max-width: 100%;
+    margin-top: 10px;
+}
+
+
+/* =====================================
+   11. КНОПКИ ФОРМ
+===================================== */
+
+.form-btn {
+    width: 100%;
+    min-height: 65px;
+    padding: 12px;
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: bold;
+    border: none;
+    border-radius: 16px;
+    background: #2a9fd6;
+    color: white;
+    margin: 8px 0;
+}
+
+.form-btn:active {
+    background: #197da9;
+}
+
+#google-signin {
+    background: #4285f4;
+}
+
+#google-signout {
+    background: #777;
+}
+
+#sync-btn {
+    background: #3d8b4a;
+}
+
+
+/* =====================================
+   12. НОМЕР ТЕЛЕФОНА
+===================================== */
+
+.phone-input {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    border: 2px solid #999;
+    border-radius: 12px;
+    background: white;
+    margin-bottom: 12px;
+    padding: 0 12px;
+}
+
+.phone-prefix {
+    flex-shrink: 0;
+    color: #888;
+    font-size: 20px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.phone-input input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    outline: none;
+    font-size: 18px;
+    padding: 14px 8px;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+
+/* =====================================
+   13. НАСТРОЙКИ АККАУНТА
+===================================== */
+
+.account-section {
+    margin: 22px 0;
+}
+
+.account-section p {
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+
+/* =====================================
+   14. СПИСОК ДОБАВЛЕННЫХ ЭЛЕМЕНТОВ
+===================================== */
+
+.manage-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.manage-item button {
+    flex-shrink: 0;
+    font-size: 16px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 12px;
+    background: #d62a2a;
+    color: white;
+}
+
+
+/* =====================================
+   15. РАЗДЕЛИТЕЛИ
+===================================== */
+
+hr {
+    border: none;
+    border-top: 2px solid #ddd;
+    margin: 24px 0;
+}
+
+
+/* =====================================
+   16. КНОПКИ ЗАКРЫТИЯ
+===================================== */
+
+.close-screen-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #e52c2c;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10001;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.close-screen-btn:hover {
+    background: #c90000;
+}
+
+.close-screen-btn:active {
+    transform: scale(0.9);
+}
+
+.add-screen-box {
+    padding-top: 30px;
+}
+
+
+/* =====================================
+   17. СКРЫТИЕ ЭЛЕМЕНТОВ
+===================================== */
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =====================================
+   18. ПЛАНШЕТЫ
+===================================== */
+
+@media (min-width: 601px) and (max-width: 1024px) {
+
+    body {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+
+    #main-screen {
+        max-width: 850px;
+    }
+
+    .apps,
+    .contacts {
+        gap: 18px;
+    }
+
+}
+
+
+/* =====================================
+   19. ТЕЛЕФОНЫ
+===================================== */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 70px 14px 20px;
+    }
+
+    #main-screen {
+        max-width: 100%;
+    }
+
+    .apps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .contacts {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .contact {
+        min-height: 75px;
+    }
+
+    .call-screen {
+        padding: 10px;
+    }
+
+    .call-box {
+        max-width: 100%;
+    }
+
+    .settings-box {
+        padding: 18px;
+    }
+
+    .settings-box h3 {
+        font-size: 23px;
+    }
+
+    .form-btn {
+        font-size: 21px;
+    }
+
+    .call-controls button {
+        font-size: 20px;
+    }
+
+}
+
+
+/* =====================================
+   20. МАЛЕНЬКИЕ ТЕЛЕФОНЫ
+===================================== */
+
+@media (max-width: 380px) {
+
+    body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .settings-btn {
+        font-size: 15px;
+        padding: 9px 12px;
+    }
+
+    .big-btn {
+        min-height: 85px;
+        font-size: 18px;
+        border-radius: 16px;
+    }
+
+    .settings-box {
+        padding: 14px;
+    }
+
+    .phone-prefix {
+        font-size: 17px;
+    }
+
+    .manage-item {
+        font-size: 15px;
+    }
+
+    .manage-item button {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .close-screen-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 21px;
+    }
+
+}
+
+
+/* =====================================
+   21. ШИРОКИЕ МОНИТОРЫ
+===================================== */
+
+@media (min-width: 1400px) {
+
+    #main-screen {
+        max-width: 1200px;
+    }
+
+    .apps,
+    .contacts {
+        gap: 22px;
+    }
+
+}

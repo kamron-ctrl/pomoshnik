@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Помощник</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+
+  <header class="main-header">
+    <button id="settings-btn" class="settings-btn" type="button">
+      ⚙️ Настройки
+    </button>
+  </header>
+
+  <main id="main-screen">
+
+    <h1 id="greeting">Что открыть?</h1>
+
+    <!-- ПРИЛОЖЕНИЯ -->
+
+    <section id="apps" class="apps">
+
+      <label id="camera-btn" class="big-btn camera">
+        📷 Камера
+
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+        >
+      </label>
+
+    </section>
+
+    <div class="section-arrow">↓</div>
+
+    <!-- ДОБАВЛЕНИЕ -->
+
+    <button
+      id="open-add-contact"
+      class="add-contact-main"
+      type="button"
+    >
+      ＋ Добавить
+    </button>
+
+    <!-- КОНТАКТЫ -->
+
+    <h2>Позвонить</h2>
+
+    <section id="contacts" class="contacts"></section>
+
+    <!-- ГОЛОСОВОЙ ПОМОЩНИК -->
+
+    <button id="mic" class="mic-btn" type="button">
+      🎤 Нажми и скажи
+    </button>
+
+    <p id="status" class="status"></p>
+
+  </main>
+
+
+  <!-- ЭКРАН ЗВОНКА -->
+
+  <section id="call-screen" class="call-screen hidden">
+
+    <div class="call-box">
+
+      <h2 id="call-name"></h2>
+
+      <p id="call-number"></p>
+
+      <div class="call-controls">
+        <button type="button">Тише</button>
+        <button type="button">Громче</button>
+        <button type="button">Микрофон</button>
+        <button type="button">Пауза</button>
+      </div>
+
+      <a id="call-link" class="call-btn" href="#">
+        Позвонить
+      </a>
+
+      <button id="hang-up" class="hang-btn" type="button">
+        Отключить
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- ЭКРАН УПРАВЛЕНИЯ -->
+
+  <section id="add-screen" class="call-screen scroll hidden">
+
+    <!-- КНОПКА ЗАКРЫТИЯ -->
+
+    <button
+      id="close-add-screen"
+      class="close-screen-btn"
+      type="button"
+    >
+      ✕
+    </button>
+
+    <div class="call-box settings-box add-screen-box">
+
+      <h2>＋ Управление</h2>
+
+      <p>Здесь можно добавлять контакты и приложения.</p>
+
+
+      <!-- ДОБАВЛЕНИЕ КОНТАКТА -->
+
+      <div class="add-section">
+
+        <h3>👤 Новый контакт</h3>
+
+        <input
+          id="c-name"
+          type="text"
+          placeholder="Имя контакта"
+        >
+
+        <label class="phone-input">
+
+          <span class="phone-prefix">+998</span>
+
+          <input
+            id="c-number"
+            type="tel"
+            inputmode="numeric"
+            maxlength="9"
+            placeholder="901234567"
+            autocomplete="tel-national"
+          >
+
+        </label>
+
+        <input
+          id="c-words"
+          type="text"
+          placeholder="Другие названия (через запятую)"
+        >
+
+        <label class="file-label">
+          📷 Фото контакта (необязательно)
+
+          <input
+            id="c-photo"
+            type="file"
+            accept="image/*"
+          >
+        </label>
+
+        <button
+          id="add-contact"
+          class="form-btn"
+          type="button"
+        >
+          Добавить контакт
+        </button>
+
+      </div>
+
+
+      <hr>
+
+
+      <!-- ДОБАВЛЕНИЕ ПРИЛОЖЕНИЯ -->
+
+      <div class="add-section">
+
+        <h3>📱 Новое приложение или сайт</h3>
+
+        <input
+          id="a-name"
+          type="text"
+          placeholder="Название приложения"
+        >
+
+        <input
+          id="a-url"
+          type="text"
+          placeholder="Адрес сайта или ссылка"
+        >
+
+        <input
+          id="a-words"
+          type="text"
+          placeholder="Другие названия (через запятую)"
+        >
+
+        <button
+          id="add-app"
+          class="form-btn"
+          type="button"
+        >
+          Добавить приложение
+        </button>
+
+      </div>
+
+
+      <!-- СООБЩЕНИЯ -->
+
+      <p id="settings-msg" class="status"></p>
+
+
+      <hr>
+
+
+      <!-- СПИСОК ДОБАВЛЕННЫХ ЭЛЕМЕНТОВ -->
+
+      <div class="add-section">
+
+        <h3>📋 Добавленные элементы</h3>
+
+        <div id="manage-list"></div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- НАСТРОЙКИ АККАУНТА -->
+
+  <section id="settings" class="call-screen scroll hidden">
+
+    <!-- КНОПКА ЗАКРЫТИЯ -->
+
+    <button
+      id="close-settings"
+      class="close-screen-btn"
+      type="button"
+    >
+      ✕
+    </button>
+
+    <div class="call-box settings-box">
+
+      <h2>⚙️ Настройки аккаунта</h2>
+
+
+      <!-- ПРОФИЛЬ -->
+
+      <div class="account-section">
+
+        <h3>👤 Мой профиль</h3>
+
+        <input
+          id="profile-name"
+          type="text"
+          placeholder="Ваше имя"
+        >
+
+      </div>
+
+
+      <hr>
+
+
+      <!-- GOOGLE АККАУНТ -->
+
+      <div class="account-section">
+
+        <h3>Google аккаунт</h3>
+
+        <p id="account-status">
+          Вы не вошли в аккаунт Google.
+        </p>
+
+        <button
+          id="google-signin"
+          class="form-btn"
+          type="button"
+        >
+          Войти через Google
+        </button>
+
+        <button
+          id="google-signout"
+          class="form-btn hidden"
+          type="button"
+        >
+          Выйти из аккаунта
+        </button>
+
+      </div>
+
+
+      <hr>
+
+
+      <!-- ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ -->
+
+      <div class="account-section">
+
+        <h3>☁️ Облачная синхронизация</h3>
+
+        <p id="sync-status">
+          Синхронизация пока не подключена.
+        </p>
+
+        <button
+          id="sync-btn"
+          class="form-btn"
+          type="button"
+        >
+          Синхронизировать данные
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- JAVASCRIPT -->
+
+  <script src="script.js"></script>
+
+</body>
+</html>
