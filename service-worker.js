@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "pomoshnik-cache-v2";
+const CACHE_NAME = "pomoshnik-cache-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -33,7 +32,7 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Обработка загрузки файлов
+// Обработка загрузки файлов (сначала сеть, потом кэш)
 self.addEventListener("fetch", event => {
   const request = event.request;
 
@@ -46,42 +45,25 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(request).then(cachedResponse => {
-      // Если файл уже есть в кэше
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+    fetch(request)
+      .then(response => {
+        // Сохраняем свежую копию в кэш
+        if (response && response.status === 200 && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => {
+        // Если нет интернета, берём из кэша
+        return caches.match(request).then(cached => {
+          if (cached) return cached;
 
-      // Если файла нет — загружаем из интернета
-      return fetch(request)
-        .then(response => {
-          if (
-            response &&
-            response.status === 200 &&
-            response.type === "basic"
-          ) {
-            const copy = response.clone();
-
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, copy);
-            });
-          }
-
-          return response;
-        })
-        .catch(() => {
-          // Если нет интернета, открываем главную страницу
+          // Для переходов по страницам открываем главную
           if (request.mode === "navigate") {
             return caches.match("./index.html");
           }
-
-          return new Response("Нет подключения к интернету", {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8"
-            }
-          });
         });
-    })
+      })
   );
 });
