@@ -969,13 +969,76 @@ function speak(text, onDone) {
 }
 
 
+
 /* ==========================================
-   20. ОБРАБОТКА ГОЛОСОВЫХ КОМАНД
+   20. УЛУЧШЕННАЯ ОБРАБОТКА ГОЛОСОВЫХ КОМАНД
 ========================================== */
 
+// Дополнительные варианты произношения приложений.
+const APP_ALIASES = {
+  "youtube": [
+    "ютуб",
+    "ютюб",
+    "ютьюб",
+    "ю туб",
+    "ю тьюб",
+    "youtube",
+    "you tube"
+  ],
+
+  "telegram": [
+    "телеграм",
+    "телеграмм",
+    "телега",
+    "телегу",
+    "телеграмма",
+    "telegram"
+  ],
+
+  "instagram": [
+    "инстаграм",
+    "инстаграмм",
+    "инста",
+    "инсту",
+    "instagram"
+  ]
+};
+
+
+// Оцениваем совпадение произнесённого слова.
+function getMatchScore(phrase, word) {
+  phrase = normalize(phrase);
+  word = normalize(word);
+
+  if (!phrase || !word) return 0;
+
+  if (phrase === word) return 100;
+
+  if (phrase.includes(word) && word.length >= 4) {
+    return 90;
+  }
+
+  const parts = phrase.split(" ");
+
+  if (parts.includes(word)) return 95;
+
+  const limit =
+    word.length <= 4 ? 0 :
+    word.length <= 7 ? 1 : 2;
+
+  if (limit === 0) return 0;
+
+  const similar = parts.some(part =>
+    distance(part, word) <= limit
+  );
+
+  return similar ? 60 : 0;
+}
+
+
+// Поиск контакта.
 function findContact(phrases) {
   for (const phrase of phrases) {
-
     const person = state.contacts.find(contact =>
       contact.words.some(word =>
         matches(phrase, word)
@@ -989,22 +1052,50 @@ function findContact(phrases) {
 }
 
 
+// Поиск приложения с учётом вариантов произношения.
 function findApp(phrases) {
+  let bestApp = null;
+  let bestScore = 0;
+
   for (const phrase of phrases) {
+    for (const app of state.apps) {
 
-    const app = state.apps.find(item =>
-      item.words.some(word =>
-        matches(phrase, word)
-      )
-    );
+      const aliases = [
+        app.name,
+        ...(app.words || []),
+        ...(APP_ALIASES[normalize(app.name)] || [])
+      ];
 
-    if (app) return app;
+      for (const alias of aliases) {
+        const score = getMatchScore(phrase, alias);
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestApp = app;
+        }
+      }
+    }
   }
 
-  return null;
+  // Не открываем приложение при слишком слабом совпадении.
+  return bestScore >= 60 ? bestApp : null;
 }
 
 
+// Поиск слова или фразы в команде.
+function containsCommand(phrases, commands) {
+  return phrases.some(phrase =>
+    commands.some(command => {
+      const normalized = normalize(command);
+
+      return phrase === normalized ||
+        phrase.includes(normalized);
+    })
+  );
+}
+
+
+// Попытка позвонить контакту.
 function tryContact(phrases) {
   const person = findContact(phrases);
 
@@ -1021,6 +1112,7 @@ function tryContact(phrases) {
 }
 
 
+// Попытка открыть приложение.
 function tryApp(phrases) {
   const app = findApp(phrases);
 
@@ -1028,7 +1120,6 @@ function tryApp(phrases) {
 
   statusBox.textContent = "Открываю " + app.name;
 
-  // Переходим на сайт, когда озвучка закончится.
   speak("Открываю " + app.name, () => {
     window.location.href = app.url;
   });
@@ -1037,6 +1128,7 @@ function tryApp(phrases) {
 }
 
 
+// Подсказка, если команда не распознана.
 function notFoundHint() {
   const examples = [
     state.apps[0]?.name,
@@ -1045,16 +1137,20 @@ function notFoundHint() {
 
   return examples
     ? "Не поняла. Скажите, например: " + examples + "."
-    : "Не поняла. Попробуйте ещё раз.";
+    : "Не поняла команду. Попробуйте ещё раз.";
 }
 
 
+// Главная обработка команд.
 function handleSpeech(options) {
 
-  const phrases = options
-    .map(normalize)
-    .filter(Boolean);
-
+  const phrases = [
+    ...new Set(
+      options
+        .map(normalize)
+        .filter(Boolean)
+    )
+  ];
 
   if (phrases.length === 0) {
     speak("Повторите, пожалуйста.");
@@ -1062,7 +1158,46 @@ function handleSpeech(options) {
   }
 
 
-  // Определяем намерение пользователя
+  // 1. Открытие настроек.
+  const settingsCommand = containsCommand(
+    phrases,
+    [
+      "настройки",
+      "настройку",
+      "настройках",
+      "параметры"
+    ]
+  );
+
+  if (settingsCommand) {
+    openSettings();
+
+    speak("Открываю настройки.");
+    return;
+  }
+
+
+  // 2. Возвращение на главный экран.
+  const homeCommand = containsCommand(
+    phrases,
+    [
+      "домой",
+      "главный экран",
+      "вернись домой",
+      "вернись на главный экран",
+      "назад"
+    ]
+  );
+
+  if (homeCommand) {
+    goHome();
+
+    speak("Возвращаюсь на главный экран.");
+    return;
+  }
+
+
+  // 3. Определяем намерение пользователя.
   const callIntent = phrases.some(phrase =>
     hasAnyWord(phrase, CALL_WORDS)
   );
@@ -1072,11 +1207,9 @@ function handleSpeech(options) {
   );
 
 
-  // «Открой ...» без «позвони» — сначала ищем приложение,
-  // во всех остальных случаях — сначала контакт.
-  const appFirst = openIntent && !callIntent;
-
-  const steps = appFirst
+  // Если пользователь говорит «открой»,
+  // сначала ищем приложение.
+  const steps = openIntent && !callIntent
     ? [tryApp, tryContact]
     : [tryContact, tryApp];
 
@@ -1086,15 +1219,16 @@ function handleSpeech(options) {
   }
 
 
-  // Если ничего не найдено
+  // 4. Если ничего не найдено.
   statusBox.textContent = notFoundHint();
 
-  speak("Повторите, пожалуйста.");
+  speak("Не удалось найти. Повторите команду.");
 }
 
 
+
 /* ==========================================
-   21. РАСПОЗНАВАНИЕ РЕЧИ
+   21. УЛУЧШЕННОЕ РАСПОЗНАВАНИЕ РЕЧИ
 ========================================== */
 
 const Recognition =
@@ -1105,7 +1239,7 @@ const Recognition =
 if (!Recognition) {
 
   statusBox.textContent =
-    "Голос не работает в этом браузере. Откройте в Chrome на Android.";
+    "Голос не работает в этом браузере. Откройте Chrome.";
 
   micBtn.disabled = true;
 
@@ -1118,17 +1252,21 @@ if (!Recognition) {
 
   const rec = new Recognition();
 
+  // Распознавание на русском языке.
   rec.lang = "ru-RU";
 
   rec.continuous = false;
   rec.interimResults = false;
-  rec.maxAlternatives = 5;
+
+  // Запрашиваем больше вариантов распознавания.
+  rec.maxAlternatives = 10;
 
   let listening = false;
 
 
   statusBox.textContent =
-    "Нажмите кнопку и скажите название или имя.";
+    "Нажмите микрофон и произнесите команду.";
+
 
   micBtn.setAttribute(
     "aria-label",
@@ -1136,6 +1274,7 @@ if (!Recognition) {
   );
 
 
+  // Нажатие на микрофон.
   micBtn.addEventListener("click", () => {
 
     if (listening) {
@@ -1144,7 +1283,7 @@ if (!Recognition) {
     }
 
 
-    // Останавливаем озвучку, чтобы микрофон не слышал помощника.
+    // Останавливаем голос помощника.
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -1156,13 +1295,14 @@ if (!Recognition) {
     } catch (error) {
 
       statusBox.textContent =
-        "Не удалось запустить микрофон. Попробуйте ещё раз.";
+        "Не удалось включить микрофон. Попробуйте ещё раз.";
 
-      console.error(error);
+      console.error("Ошибка запуска:", error);
     }
   });
 
 
+  // Начало прослушивания.
   rec.addEventListener("start", () => {
 
     listening = true;
@@ -1180,6 +1320,7 @@ if (!Recognition) {
   });
 
 
+  // Завершение прослушивания.
   rec.addEventListener("end", () => {
 
     listening = false;
@@ -1194,23 +1335,36 @@ if (!Recognition) {
   });
 
 
+  // Получение вариантов распознавания.
   rec.addEventListener("result", event => {
 
-    const options = Array.from(event.results[0])
-      .map(result =>
-        normalize(result.transcript)
-      );
+    const result = event.results[event.resultIndex];
+
+    const options = Array.from(result)
+      .map(item => normalize(item.transcript))
+      .filter(Boolean);
+
+
+    if (options.length === 0) {
+      statusBox.textContent =
+        "Не удалось разобрать речь. Попробуйте ещё раз.";
+
+      return;
+    }
 
 
     statusBox.textContent =
       "Вы сказали: " + options[0];
 
 
+    console.log("Все варианты распознавания:", options);
+
     handleSpeech(options);
 
   });
 
 
+  // Обработка ошибок.
   rec.addEventListener("error", event => {
 
     listening = false;
@@ -1221,30 +1375,32 @@ if (!Recognition) {
     if (event.error === "not-allowed") {
 
       statusBox.textContent =
-        "Разрешите микрофон в настройках браузера.";
+        "Разрешите доступ к микрофону.";
 
     } else if (event.error === "no-speech") {
 
       statusBox.textContent =
-        "Вы ничего не сказали. Попробуйте ещё раз.";
+        "Я не услышала команду. Попробуйте ещё раз.";
 
     } else if (event.error === "network") {
 
       statusBox.textContent =
-        "Нет интернета для распознавания речи.";
+        "Проблема с распознаванием. Проверьте интернет.";
 
     } else {
 
       statusBox.textContent =
-        "Не расслышала. Нажмите ещё раз.";
+        "Не удалось распознать речь. Попробуйте ещё раз.";
 
     }
+
 
     console.error("Ошибка распознавания:", event.error);
 
   });
 
 }
+
 
 
 /* ==========================================
