@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pomoshnik-cache-v1";
+const CACHE_NAME = "pomoshnik-cache-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -50,32 +50,34 @@ self.addEventListener("fetch", event => {
         return cachedResponse;
       }
 
-      return fetch(request).then(response => {
-        if (
-          response &&
-          response.status === 200 &&
-          response.type === "basic"
-        ) {
-          const copy = response.clone();
+      return fetch(request)
+        .then(response => {
+          if (
+            response &&
+            response.status === 200 &&
+            response.type === "basic"
+          ) {
+            const copy = response.clone();
 
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, copy);
-          });
-        }
-
-        return response;
-      }).catch(() => {
-        if (request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-
-        return new Response("Нет подключения к интернету", {
-          status: 503,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8"
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, copy);
+            });
           }
+
+          return response;
+        })
+        .catch(() => {
+          if (request.mode === "navigate") {
+            return caches.match("./index.html");
+          }
+
+          return new Response("Нет подключения к интернету", {
+            status: 503,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8"
+            }
+          });
         });
-      });
     })
   );
 });
