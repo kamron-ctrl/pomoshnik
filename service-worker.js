@@ -20,7 +20,7 @@ self.addEventListener("install", event => {
   );
 });
 
-// Активация и удаление старого кэша
+// Активация и очистка старого кэша
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => {
@@ -33,10 +33,11 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Загрузка файлов
+// Обработка загрузки файлов
 self.addEventListener("fetch", event => {
   const request = event.request;
 
+  // Не обрабатываем запросы, кроме GET
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
@@ -46,10 +47,12 @@ self.addEventListener("fetch", event => {
 
   event.respondWith(
     caches.match(request).then(cachedResponse => {
+      // Если файл уже есть в кэше
       if (cachedResponse) {
         return cachedResponse;
       }
 
+      // Если файла нет — загружаем из интернета
       return fetch(request)
         .then(response => {
           if (
@@ -67,6 +70,7 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(() => {
+          // Если нет интернета, открываем главную страницу
           if (request.mode === "navigate") {
             return caches.match("./index.html");
           }
