@@ -677,3 +677,239 @@ hr {
     }
 
 }
+
+
+/* =====================================
+   22. НОВЫЙ МОБИЛЬНЫЙ ИНТЕРФЕЙС
+===================================== */
+
+/* Круглая кнопка микрофона */
+
+.mic-btn {
+    width: 150px;
+    height: 150px;
+    min-height: 150px;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    margin: 30px auto 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 5px solid #ffffff;
+    border-radius: 50%;
+
+    background: #2a9fd6;
+    color: white;
+
+    font-size: 0;
+    box-shadow: 0 5px 20px rgba(42, 159, 214, 0.35);
+
+    animation: mic-pulse 2s ease-in-out infinite;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+/* Значок микрофона */
+
+.mic-btn::before {
+    content: "🎙️";
+    font-size: 65px;
+}
+
+/* Анимация увеличения и уменьшения */
+
+@keyframes mic-pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 5px 20px rgba(42, 159, 214, 0.35);
+    }
+
+    50% {
+        transform: scale(1.09);
+        box-shadow: 0 8px 35px rgba(42, 159, 214, 0.55);
+    }
+}
+
+.mic-btn:active {
+    transform: scale(0.94);
+    background: #197da9;
+}
+
+/* =====================================
+   23. УВЕЛИЧЕННЫЕ ЭЛЕМЕНТЫ
+===================================== */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 75px 14px 25px;
+        font-size: 20px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    h2 {
+        font-size: 28px;
+    }
+
+    h3 {
+        font-size: 24px;
+    }
+
+    /* Приложения */
+
+    .big-btn {
+        min-height: 110px;
+        padding: 14px;
+        font-size: 23px;
+        border-radius: 20px;
+    }
+
+    .apps {
+        gap: 14px;
+    }
+
+    /* Контакты */
+
+    .contacts {
+        gap: 14px;
+    }
+
+    .contact {
+        min-height: 90px;
+        padding: 16px;
+        gap: 15px;
+        font-size: 21px;
+        border-radius: 18px;
+    }
+
+    .contact img {
+        width: 65px;
+        height: 65px;
+    }
+
+    /* Кнопка добавления контакта */
+
+    .add-contact-main {
+        min-height: 90px;
+        font-size: 23px;
+    }
+
+    /* Настройки */
+
+    .settings-btn {
+        min-height: 52px;
+        padding: 12px 18px;
+        font-size: 18px;
+    }
+
+    .settings-box input[type="text"],
+    .settings-box input[type="tel"] {
+        min-height: 58px;
+        font-size: 20px;
+    }
+
+    /* Кнопки форм */
+
+    .form-btn {
+        min-height: 75px;
+        font-size: 22px;
+        border-radius: 18px;
+    }
+
+    /* Кнопки звонка */
+
+    .call-btn,
+    .hang-btn {
+        min-height: 80px;
+        font-size: 23px;
+    }
+
+    .call-controls button {
+        min-height: 75px;
+    }
+
+    /* Управление элементами */
+
+    .manage-item {
+        font-size: 19px;
+        padding: 16px 0;
+    }
+
+    .manage-item button {
+        min-height: 48px;
+        min-width: 85px;
+        font-size: 17px;
+    }
+
+    /* Микрофон */
+
+    .mic-btn {
+        width: 155px;
+        height: 155px;
+        min-height: 155px;
+    }
+
+    .mic-btn::before {
+        font-size: 70px;
+    }
+
+}
+
+/* Очень маленькие телефоны */
+
+@media (max-width: 380px) {
+
+    .mic-btn {
+        width: 135px;
+        height: 135px;
+        min-height: 135px;
+    }
+
+    .mic-btn::before {
+        font-size: 60px;
+    }
+
+    .big-btn {
+        min-height: 95px;
+        font-size: 20px;
+    }
+
+}
+
+/* Уважение к настройке уменьшения анимации */
+
+@media (prefers-reduced-motion: reduce) {
+    .mic-btn {
+        animation: none;
+    }
+}
+
+
+/* Состояние активного прослушивания */
+
+.mic-btn.is-listening {
+    background: #23964b;
+    border-color: #c9f5d5;
+    box-shadow: 0 0 25px rgba(35, 150, 75, 0.6);
+    animation: mic-listening 0.9s ease-in-out infinite;
+}
+
+.mic-btn.is-listening::before {
+    content: "🎙️";
+}
+
+@keyframes mic-listening {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 18px rgba(35, 150, 75, 0.45);
+    }
+
+    50% {
+        transform: scale(1.13);
+        box-shadow: 0 0 38px rgba(35, 150, 75, 0.8);
+    }
+}
