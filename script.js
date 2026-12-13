@@ -1,4 +1,3 @@
-
 /* ==========================================
    1. ДАННЫЕ ПО УМОЛЧАНИЮ
 ========================================== */
@@ -6,26 +5,9 @@
 const defaultData = {
   profileName: "",
 
-  contacts: [
-    {
-      name: "Зухра",
-      number: "+998900000001",
-      photo: "",
-      words: ["зухра", "зухру", "зухре", "зухро", "zuhra"]
-    },
-    {
-      name: "Камрон",
-      number: "+998900000002",
-      photo: "",
-      words: ["камрон", "камрону", "камрана", "kamron"]
-    },
-    {
-      name: "Мама",
-      number: "+998900000003",
-      photo: "",
-      words: ["мама", "маму", "маме", "мамой", "mama"]
-    }
-  ],
+  // Контакты по умолчанию не добавляем: номера-заглушки опасны.
+  // Пользователь добавляет настоящие контакты сам.
+  contacts: [],
 
   apps: [
     {
@@ -48,12 +30,17 @@ const defaultData = {
 
 const STORAGE_KEY = "helper-data-v1";
 
-const stopWords = [
-  "пока",
-  "отключи",
-  "отбой",
-  "стоп",
-  "хватит"
+// Поставьте true, когда подключите Google-вход и синхронизацию.
+const SHOW_ACCOUNT_FEATURES = false;
+
+const CALL_WORDS = [
+  "позвони", "позвоните", "звони",
+  "позвонить", "набери", "наберите", "вызови"
+];
+
+const OPEN_WORDS = [
+  "открой", "открыть", "запусти", "запустить",
+  "покажи", "включи"
 ];
 
 
@@ -385,6 +372,36 @@ document.getElementById("close-add-screen")
 
 
 /* ==========================================
+   6а. СКРЫТИЕ НЕГОТОВЫХ ФУНКЦИЙ
+========================================== */
+
+function hideUnfinishedFeatures() {
+
+  // Кнопки «Тише / Громче / Микрофон / Пауза» ничего не делают,
+  // потому что сайт не управляет обычным телефонным звонком.
+  document.querySelector(".call-controls")?.remove();
+
+  // Google-вход и синхронизация ещё не подключены.
+  if (!SHOW_ACCOUNT_FEATURES) {
+
+    [
+      "google-signin",
+      "google-signout",
+      "sync-btn"
+    ].forEach(id => {
+      document.getElementById(id)
+        ?.closest(".account-section")
+        ?.classList.add("hidden");
+    });
+
+    settings
+      ?.querySelectorAll("hr")
+      .forEach(line => line.classList.add("hidden"));
+  }
+}
+
+
+/* ==========================================
    7. ПРИВЕТСТВИЕ
 ========================================== */
 
@@ -413,7 +430,7 @@ function renderApps() {
     link.href = app.url;
     link.textContent = app.name;
 
-    link.target = "_blank";
+    // Открываем в этой же вкладке, как и по голосовой команде.
     link.rel = "noopener noreferrer";
 
     appsBox.insertBefore(link, cameraBtn);
@@ -810,6 +827,7 @@ addAppBtn?.addEventListener("click", () => {
 
 /* ==========================================
    17. GOOGLE И СИНХРОНИЗАЦИЯ
+   (скрыты, пока SHOW_ACCOUNT_FEATURES = false)
 ========================================== */
 
 document.getElementById("google-signin")
@@ -904,12 +922,33 @@ function matches(phrase, word) {
 }
 
 
+// Есть ли в фразе одно из слов списка.
+// Вместо \b, который не работает с русскими буквами.
+function hasAnyWord(phrase, list) {
+  return phrase
+    .split(" ")
+    .some(word => list.includes(word));
+}
+
+
 /* ==========================================
    19. ГОЛОСОВОЙ ОТВЕТ
 ========================================== */
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+function speak(text, onDone) {
+  let finished = false;
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+
+    if (onDone) onDone();
+  };
+
+  if (!("speechSynthesis" in window)) {
+    finish();
+    return;
+  }
 
   window.speechSynthesis.cancel();
 
@@ -918,13 +957,97 @@ function speak(text) {
   utterance.lang = "ru-RU";
   utterance.rate = 0.9;
 
+  utterance.onend = finish;
+  utterance.onerror = finish;
+
   window.speechSynthesis.speak(utterance);
+
+  // Запасной вариант, если озвучка зависла.
+  if (onDone) {
+    setTimeout(finish, 3000);
+  }
 }
 
 
 /* ==========================================
    20. ОБРАБОТКА ГОЛОСОВЫХ КОМАНД
 ========================================== */
+
+function findContact(phrases) {
+  for (const phrase of phrases) {
+
+    const person = state.contacts.find(contact =>
+      contact.words.some(word =>
+        matches(phrase, word)
+      )
+    );
+
+    if (person) return person;
+  }
+
+  return null;
+}
+
+
+function findApp(phrases) {
+  for (const phrase of phrases) {
+
+    const app = state.apps.find(item =>
+      item.words.some(word =>
+        matches(phrase, word)
+      )
+    );
+
+    if (app) return app;
+  }
+
+  return null;
+}
+
+
+function tryContact(phrases) {
+  const person = findContact(phrases);
+
+  if (!person) return false;
+
+  openCall(person);
+
+  speak(
+    "Позвонить " + person.name +
+    "? Нажмите зелёную кнопку."
+  );
+
+  return true;
+}
+
+
+function tryApp(phrases) {
+  const app = findApp(phrases);
+
+  if (!app) return false;
+
+  statusBox.textContent = "Открываю " + app.name;
+
+  // Переходим на сайт, когда озвучка закончится.
+  speak("Открываю " + app.name, () => {
+    window.location.href = app.url;
+  });
+
+  return true;
+}
+
+
+function notFoundHint() {
+  const examples = [
+    state.apps[0]?.name,
+    state.contacts[0]?.name
+  ].filter(Boolean).join(" или ");
+
+  return examples
+    ? "Не поняла. Скажите, например: " + examples + "."
+    : "Не поняла. Попробуйте ещё раз.";
+}
+
 
 function handleSpeech(options) {
 
@@ -939,89 +1062,32 @@ function handleSpeech(options) {
   }
 
 
-  // Команды завершения звонка
-  if (!callScreen.classList.contains("hidden")) {
-
-    for (const phrase of phrases) {
-
-      const words = phrase.split(" ");
-
-      if (stopWords.some(word => words.includes(word))) {
-        closeCall();
-
-        speak("Хорошо.");
-
-        return;
-      }
-    }
-  }
-
-
   // Определяем намерение пользователя
   const callIntent = phrases.some(phrase =>
-    /\b(позвони|позвонить|набери|наберите|вызови)\b/.test(phrase)
+    hasAnyWord(phrase, CALL_WORDS)
   );
-
 
   const openIntent = phrases.some(phrase =>
-    /\b(открой|открыть|запусти|запустить|покажи)\b/.test(phrase)
+    hasAnyWord(phrase, OPEN_WORDS)
   );
 
 
-  // Сначала ищем контакт, если пользователь просит позвонить
-  if (callIntent || !openIntent) {
+  // «Открой ...» без «позвони» — сначала ищем приложение,
+  // во всех остальных случаях — сначала контакт.
+  const appFirst = openIntent && !callIntent;
 
-    for (const phrase of phrases) {
-
-      const person = state.contacts.find(contact =>
-        contact.words.some(word =>
-          matches(phrase, word)
-        )
-      );
+  const steps = appFirst
+    ? [tryApp, tryContact]
+    : [tryContact, tryApp];
 
 
-      if (person) {
-        openCall(person);
-
-        speak(
-          "Позвонить " + person.name +
-          "? Нажмите зелёную кнопку."
-        );
-
-        return;
-      }
-    }
-  }
-
-
-  // Поиск приложения
-  for (const phrase of phrases) {
-
-    const app = state.apps.find(item =>
-      item.words.some(word =>
-        matches(phrase, word)
-      )
-    );
-
-
-    if (app) {
-
-      speak("Открываю " + app.name);
-
-
-      setTimeout(() => {
-        window.location.href = app.url;
-      }, 700);
-
-
-      return;
-    }
+  for (const step of steps) {
+    if (step(phrases)) return;
   }
 
 
   // Если ничего не найдено
-  statusBox.textContent =
-    "Не поняла. Скажите, например: Ютуб или Мама.";
+  statusBox.textContent = notFoundHint();
 
   speak("Повторите, пожалуйста.");
 }
@@ -1039,7 +1105,14 @@ const Recognition =
 if (!Recognition) {
 
   statusBox.textContent =
-    "Голос не работает в этом браузере. Откройте в Chrome.";
+    "Голос не работает в этом браузере. Откройте в Chrome на Android.";
+
+  micBtn.disabled = true;
+
+  micBtn.setAttribute(
+    "aria-label",
+    "Голосовое управление недоступно"
+  );
 
 } else {
 
@@ -1057,12 +1130,23 @@ if (!Recognition) {
   statusBox.textContent =
     "Нажмите кнопку и скажите название или имя.";
 
+  micBtn.setAttribute(
+    "aria-label",
+    "Начать голосовое управление"
+  );
+
 
   micBtn.addEventListener("click", () => {
 
     if (listening) {
       rec.stop();
       return;
+    }
+
+
+    // Останавливаем озвучку, чтобы микрофон не слышал помощника.
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
 
 
@@ -1083,10 +1167,15 @@ if (!Recognition) {
 
     listening = true;
 
-    micBtn.textContent = "🎤 Слушаю... говорите";
+    micBtn.classList.add("is-listening");
+
+    micBtn.setAttribute(
+      "aria-label",
+      "Идёт прослушивание. Нажмите, чтобы остановить."
+    );
 
     statusBox.textContent =
-      "Я вас слушаю.";
+      "Я вас слушаю. Говорите.";
 
   });
 
@@ -1095,7 +1184,12 @@ if (!Recognition) {
 
     listening = false;
 
-    micBtn.textContent = "🎤 Нажми и скажи";
+    micBtn.classList.remove("is-listening");
+
+    micBtn.setAttribute(
+      "aria-label",
+      "Начать голосовое управление"
+    );
 
   });
 
@@ -1121,7 +1215,7 @@ if (!Recognition) {
 
     listening = false;
 
-    micBtn.textContent = "🎤 Нажми и скажи";
+    micBtn.classList.remove("is-listening");
 
 
     if (event.error === "not-allowed") {
@@ -1134,12 +1228,19 @@ if (!Recognition) {
       statusBox.textContent =
         "Вы ничего не сказали. Попробуйте ещё раз.";
 
+    } else if (event.error === "network") {
+
+      statusBox.textContent =
+        "Нет интернета для распознавания речи.";
+
     } else {
 
       statusBox.textContent =
         "Не расслышала. Нажмите ещё раз.";
 
     }
+
+    console.error("Ошибка распознавания:", event.error);
 
   });
 
@@ -1150,7 +1251,10 @@ if (!Recognition) {
    22. ЗАПУСК ПОМОЩНИКА
 ========================================== */
 
+hideUnfinishedFeatures();
+
 renderAll();
+
 
 /* ==========================================
    23. РЕГИСТРАЦИЯ SERVICE WORKER
